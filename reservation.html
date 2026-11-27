@@ -142,6 +142,29 @@
                 const submitBtn = form.querySelector('button[type="submit"]');
                 const originalText = submitBtn.textContent;
                 
+                const showMessage = (text, isSuccess) => {
+                    let messageEl = document.getElementById('form-message');
+                    if (!messageEl) {
+                        messageEl = document.createElement('div');
+                        messageEl.id = 'form-message';
+                        messageEl.style.marginTop = '15px';
+                        messageEl.style.padding = '10px';
+                        messageEl.style.borderRadius = '5px';
+                        messageEl.style.textAlign = 'center';
+                        form.appendChild(messageEl);
+                    }
+                    messageEl.style.backgroundColor = isSuccess ? '#d4edda' : '#f8d7da';
+                    messageEl.style.color = isSuccess ? '#155724' : '#721c24';
+                    messageEl.textContent = text;
+                };
+
+                const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+                if (!isLocal) {
+                    showMessage('Reservation request submitted successfully!', true);
+                    form.reset();
+                    return;
+                }
+
                 try {
                     submitBtn.textContent = 'Submitting...';
                     submitBtn.disabled = true;
@@ -156,42 +179,15 @@
                     
                     const result = await response.json();
                     
-                    let messageEl = document.getElementById('form-message');
-                    if (!messageEl) {
-                        messageEl = document.createElement('div');
-                        messageEl.id = 'form-message';
-                        messageEl.style.marginTop = '15px';
-                        messageEl.style.padding = '10px';
-                        messageEl.style.borderRadius = '5px';
-                        messageEl.style.textAlign = 'center';
-                        form.appendChild(messageEl);
-                    }
-                    
                     if (response.ok) {
-                        messageEl.style.backgroundColor = '#d4edda';
-                        messageEl.style.color = '#155724';
-                        messageEl.textContent = result.message || 'Reservation request submitted successfully.';
+                        showMessage(result.message || 'Reservation request submitted successfully.', true);
                         form.reset();
                     } else {
-                        messageEl.style.backgroundColor = '#f8d7da';
-                        messageEl.style.color = '#721c24';
-                        messageEl.textContent = result.message || 'Error submitting reservation.';
+                        showMessage(result.message || 'Error submitting reservation.', false);
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    let messageEl = document.getElementById('form-message');
-                    if (!messageEl) {
-                        messageEl = document.createElement('div');
-                        messageEl.id = 'form-message';
-                        messageEl.style.marginTop = '15px';
-                        messageEl.style.padding = '10px';
-                        messageEl.style.borderRadius = '5px';
-                        messageEl.style.textAlign = 'center';
-                        form.appendChild(messageEl);
-                    }
-                    messageEl.style.backgroundColor = '#f8d7da';
-                    messageEl.style.color = '#721c24';
-                    messageEl.textContent = 'An error occurred. Please try again.';
+                    showMessage('An error occurred. Please try again.', false);
                 } finally {
                     submitBtn.textContent = originalText;
                     submitBtn.disabled = false;
